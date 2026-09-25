@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.pnp
+.pnp.js
+
+# Turborepo & Build Caches
+.turbo/
+.cache/
+
+# Next.js
+apps/web/.next/
+apps/web/out/
+.next/
+out/
+build/
+dist/
+
+# Environment Variables
+.env
+.env*.local
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Database & Local Docker storage
+postgres_data/
+docker_data/
+*.sqlite
+*.sqlite-journal
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
