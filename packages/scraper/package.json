@@ -1,0 +1,22 @@
+{
+  "name": "@politicos/scraper",
+  "version": "0.1.0",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "sync:senators": "tsx src/sync-senators.ts",
+    "sync:votings": "tsx src/sync-votings.ts",
+    "sync:all": "tsx src/sync-senators.ts && tsx src/sync-votings.ts"
+  },
+  "dependencies": {
+    "@politicos/database": "workspace:*",
+    "@politicos/types": "workspace:*",
+    "dotenv": "^16.4.7",
+    "fast-xml-parser": "^5.0.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.9",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

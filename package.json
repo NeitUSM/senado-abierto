@@ -1,0 +1,21 @@
+{
+  "name": "politicos-chile",
+  "private": true,
+  "scripts": {
+    "build": "turbo build",
+    "dev": "turbo dev",
+    "lint": "turbo lint",
+    "clean": "turbo clean",
+    "db:generate": "pnpm --filter @politicos/database db:generate",
+    "db:migrate": "pnpm --filter @politicos/database db:migrate",
+    "db:studio": "pnpm --filter @politicos/database db:studio",
+    "scraper:senators": "pnpm --filter @politicos/scraper sync:senators",
+    "scraper:votings": "pnpm --filter @politicos/scraper sync:votings",
+    "scraper:all": "pnpm --filter @politicos/scraper sync:all"
+  },
+  "devDependencies": {
+    "turbo": "^2.4.4",
+    "typescript": "^5.8.2"
+  },
+  "packageManager": "pnpm@12.6.0"
+}
