@@ -9,18 +9,28 @@ export function Footer() {
             <Info className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
             <p>
               Iniciativa ciudadana independiente de auditoría parlamentaria. Toda la información legislativa,
-              votaciones nominales y registros de asistencia son obtenidos directamente desde los servicios de
-              Datos Abiertos del Senado de Chile y la Biblioteca del Congreso Nacional (BCN).
+              votaciones nominales y registros de asistencia provienen directamente de los servicios públicos de
+              Datos Abiertos del Senado, la Cámara de Diputadas y Diputados y la Biblioteca del Congreso Nacional (BCN).
             </p>
           </div>
-          <div className="flex items-center gap-4 text-zinc-600">
+          <div className="flex flex-wrap items-center gap-3 text-zinc-600">
             <a
               href="https://www.senado.cl"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-zinc-900 inline-flex items-center gap-1"
             >
-              <span>Senado de Chile</span>
+              <span>Senado</span>
+              <ExternalLink className="w-3 h-3 text-zinc-400" />
+            </a>
+            <span>•</span>
+            <a
+              href="https://opendata.camara.cl"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-zinc-900 inline-flex items-center gap-1"
+            >
+              <span>OpenData Cámara</span>
               <ExternalLink className="w-3 h-3 text-zinc-400" />
             </a>
             <span>•</span>

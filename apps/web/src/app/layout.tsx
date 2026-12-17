@@ -4,9 +4,9 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "Senado Abierto Chile | Auditoría y Registro de Votaciones",
+  title: "Congreso Abierto Chile | Auditoría de Senado y Cámara de Diputados",
   description:
-    "Directorio público e independiente para consultar la labor legislativa, votaciones nominales y asistencia de los integrantes del Senado de Chile.",
+    "Directorio público e independiente para consultar la asistencia, labor legislativa y votaciones nominales de los 50 senadores y 155 diputados de Chile.",
 };
 
 export default function RootLayout({

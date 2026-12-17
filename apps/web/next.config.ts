@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "www.senado.cl",
       },
+      {
+        protocol: "https",
+        hostname: "www.bcn.cl",
+      },
     ],
   },
   async headers() {
