@@ -1,12 +1,12 @@
 # GEMINI.md — Contexto y Guía de Desarrollo para Agentes IA
 
-Este documento define la arquitectura, lineamientos de código y reglas no negociables para cualquier agente IA o desarrollador que trabaje en el repositorio **Senado Abierto Chile**.
+Este documento define la arquitectura, lineamientos de código y reglas no negociables para cualquier agente IA o desarrollador que trabaje en el repositorio **Congreso Abierto Chile**.
 
 ---
 
 ## 1. Misión del Proyecto
 
-Construir una plataforma cívica e institucional de alto rendimiento para centralizar, auditar y visualizar la actividad de los **50 senadores de Chile** (asistencia, votaciones nominales, mociones y KPIs agregados), utilizando únicamente fuentes de datos abiertas y oficiales del Estado.
+Construir una plataforma cívica e institucional de alto rendimiento para centralizar, auditar y visualizar la actividad de los **50 senadores y 155 diputados de Chile** (asistencia a Sala, votaciones nominales, mociones y KPIs agregados), utilizando únicamente fuentes de datos abiertas y oficiales del Estado.
 
 ---
 
@@ -37,23 +37,25 @@ Construir una plataforma cívica e institucional de alto rendimiento para centra
 ## 3. Estructura del Monorepo
 
 * **`apps/web` (Next.js 15 App Router):**
-  * `src/app/page.tsx`: Directorio principal con buscador reactivo de senadores en cliente (`SenatorExplorer.tsx`).
-  * `src/app/senadores/[slug]/page.tsx`: Ficha individual 360° con KPIs de rendimiento, mociones y votos nominales.
-  * `src/app/votaciones/page.tsx`: Explorador general de votaciones de Sala.
-  * `src/components/`: Componentes institucionales sin emojis (Header, Footer, SenatorExplorer).
+  * `src/app/page.tsx`: Directorio unificado con buscador y filtros reactivos en cliente (`LegislatorExplorer.tsx`: cámara, partido, región, comuna, % de asistencia y cantidad de mociones).
+  * `src/app/senadores/[slug]/page.tsx` y `src/app/diputados/[slug]/page.tsx`: Fichas individuales 360° renderizadas mediante `LegislatorProfileView.tsx` con KPIs, tabla de historial anual de asistencia, votos nominales y mociones.
+  * `src/app/votaciones/page.tsx`: Explorador general de votaciones de Sala con filtro server-side por cámara (`?camara=SENADO|CAMARA`).
+  * `src/components/`: Componentes institucionales sin emojis (`Header`, `Footer`, `LegislatorExplorer`, `LegislatorProfileView`).
 * **`packages/database` (Drizzle ORM + PostgreSQL):**
-  * `src/schema/senators.ts`: Catálogo de parlamentarios.
-  * `src/schema/bills.ts` & `bill_authors.ts`: Proyectos de ley y sus autores.
-  * `src/schema/votings.ts` & `ballots.ts`: Votaciones en Sala y votos individuales por senador.
-  * `src/schema/attendances.ts`: Historial anual de asistencia.
-  * `src/schema/metrics.ts`: Métricas agregadas y KPIs precalculados.
+  * `src/schema/legislators.ts`: Catálogo unificado de parlamentarios (`chamber: "SENADO" | "CAMARA"`, `constituency`, `communes`).
+  * `src/schema/bills.ts`: Proyectos de ley (`bills`) y sus autores (`bill_authors`).
+  * `src/schema/votings.ts` & `ballots.ts`: Votaciones en Sala por cámara y votos individuales por parlamentario.
+  * `src/schema/attendances.ts`: Historial anual de asistencia a Sala.
+  * `src/schema/metrics.ts`: Métricas agregadas y KPIs precalculados (`legislator_metrics`).
   * `src/migrate.ts`: Ejecutor de migraciones SQL versionadas.
 * **`packages/scraper` (Motor de Ingesta):**
   * `src/clients/senado-client.ts`: Cliente que consulta las APIs del Senado (`senado.cl` y `tramitacion.senado.cl`).
-  * `src/sync-senators.ts`: Script para sincronizar el catálogo completo de 50 senadores oficiales.
-  * `src/sync-votings.ts`: Script para procesar boletines legislativos y extraer los votos nominales individuales.
+  * `src/clients/camara-client.ts`: Cliente XML para `opendata.camara.cl` (`WSDiputado.asmx`, `WSSala.asmx`, `WSLegislativo.asmx`) y resolución de retratos oficiales desde la BCN (`bcn.cl`).
+  * `src/utils/metrics.ts`: Recálculo consolidado de `legislator_metrics` a partir de asistencias, votos y mociones.
+  * `src/sync-senators.ts` & `src/sync-votings.ts`: Ingesta del Senado.
+  * `src/sync-deputies.ts`, `src/sync-camara-attendance.ts`, `src/sync-camara-bills.ts` & `src/sync-camara-votings.ts`: Ingesta de la Cámara de Diputados.
 * **`packages/types`:**
-  * Interfaces TypeScript compartidas entre el scraper, la base de datos y la interfaz web.
+  * Interfaces TypeScript compartidas (`Chamber`, `Legislator`, `Voting`, `Attendance`, `LegislatorMetrics`, etc.).
 
 ---
 
@@ -80,6 +82,10 @@ pnpm db:migrate       # Ejecuta migraciones pendientes en PostgreSQL
 pnpm db:studio        # Abre Drizzle Studio en el navegador
 
 # Ingesta de datos
-pnpm scraper:senators # Descarga los 50 senadores en ejercicio
-pnpm scraper:votings  # Procesa proyectos y votos nominales de Sala
+pnpm scraper:senators          # Descarga los 50 senadores en ejercicio
+pnpm scraper:votings           # Procesa proyectos y votos nominales del Senado
+pnpm scraper:deputies          # Descarga los 155 diputados y retratos oficiales BCN
+pnpm scraper:camara-attendance # Procesa asistencia real por sesión de la Cámara (--year=YYYY)
+pnpm scraper:camara-bills      # Procesa mociones y autorías de la Cámara (--year=YYYY)
+pnpm scraper:camara-votings    # Procesa votaciones nominales de la Cámara (--year=YYYY --limit=N)
 ```

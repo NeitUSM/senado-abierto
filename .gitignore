@@ -7,6 +7,7 @@ node_modules/
 # Turborepo & Build Caches
 .turbo/
 .cache/
+*.tsbuildinfo
 
 # Next.js
 apps/web/.next/
