@@ -6,7 +6,11 @@
   "scripts": {
     "sync:senators": "tsx src/sync-senators.ts",
     "sync:votings": "tsx src/sync-votings.ts",
-    "sync:all": "tsx src/sync-senators.ts && tsx src/sync-votings.ts"
+    "sync:deputies": "tsx src/sync-deputies.ts",
+    "sync:camara-attendance": "tsx src/sync-camara-attendance.ts",
+    "sync:camara-votings": "tsx src/sync-camara-votings.ts",
+    "sync:camara-bills": "tsx src/sync-camara-bills.ts",
+    "sync:all": "tsx src/sync-senators.ts && tsx src/sync-votings.ts && tsx src/sync-deputies.ts && tsx src/sync-camara-attendance.ts && tsx src/sync-camara-bills.ts && tsx src/sync-camara-votings.ts"
   },
   "dependencies": {
     "@politicos/database": "workspace:*",

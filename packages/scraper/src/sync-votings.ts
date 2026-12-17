@@ -1,23 +1,27 @@
-import { db, bills, billAuthors, votings, ballots, senatorMetrics, senators, pool, eq } from "@politicos/database";
+import { db, bills, billAuthors, votings, ballots, legislators, pool, eq } from "@politicos/database";
 import { SenadoClient } from "./clients/senado-client";
+import { recalculateLegislatorMetrics } from "./utils/metrics";
 import crypto from "crypto";
 
 // Lista de boletines legislativos relevantes y recientes con votaciones nominales en Sala
 const NOTABLE_BULLETINS = [
-  14838, // Regula plataformas de apuestas en línea
+  14838, // Regula plataformas de apuestas en linea
   15627, // Modifica ley de fomento a la marina mercante
-  16741, // Reajuste del sector público
+  16741, // Reajuste del sector publico
   17042, // Fortalecimiento de la seguridad ciudadana
-  17355, // Ley de presupuesto y finanzas públicas
+  17355, // Ley de presupuesto y finanzas publicas
   17662, // Medidas contra el crimen organizado
   18429, // Tratado penal internacional
 ];
 
 async function main() {
-  console.log("Iniciando sincronizacion de proyectos y votaciones nominales...");
+  console.log("Iniciando sincronizacion de proyectos y votaciones nominales del Senado...");
 
   const client = new SenadoClient();
-  const allSenators = await db.select().from(senators);
+  const allSenators = await db
+    .select()
+    .from(legislators)
+    .where(eq(legislators.chamber, "SENADO"));
   console.log(`Cargados ${allSenators.length} senadores desde la base de datos para vinculacion.`);
 
   // Mapa de busqueda flexible por apellidos
@@ -107,7 +111,7 @@ async function main() {
               .insert(billAuthors)
               .values({
                 bulletinNumber,
-                senatorId: matched.id,
+                legislatorId: matched.id,
               })
               .onConflictDoNothing();
           }
@@ -136,16 +140,18 @@ async function main() {
             ? "Rechazado"
             : "Concluido";
 
-          // Generar ID determinista basado en boletin + sesion + fecha
+          // Generar ID determinista basado en camara + boletin + sesion + fecha
           const votingId = crypto
             .createHash("md5")
-            .update(`${bulletinNumber}_${sessionNumber}_${votingDate}`)
+            .update(`SENADO_${bulletinNumber}_${sessionNumber}_${votingDate}`)
             .digest("hex");
 
           await db
             .insert(votings)
             .values({
               id: votingId,
+              chamber: "SENADO",
+              externalId: null,
               bulletinNumber,
               votingDate,
               sessionNumber,
@@ -179,7 +185,7 @@ async function main() {
 
             for (const item of votosArr) {
               const parlName = String(item.PARLAMENTARIO || "");
-              const selection = String(item.SELECCION || "Ausente").trim();
+              const selection = String(item.SELECCION || "AUSENTE").trim().toUpperCase();
               const matchedSenator = findSenator(parlName);
 
               if (matchedSenator) {
@@ -189,7 +195,7 @@ async function main() {
                   .values({
                     id: ballotId,
                     votingId,
-                    senatorId: matchedSenator.id,
+                    legislatorId: matchedSenator.id,
                     voteChoice: selection,
                   })
                   .onConflictDoUpdate({
@@ -210,51 +216,14 @@ async function main() {
     }
   }
 
-  // 5. Consolidar Senator Metrics (Pre-cálculo)
-  console.log("Calculando y consolidando métricas agregadas por senador...");
-  for (const s of allSenators) {
-    const sBallots = await db.select().from(ballots).where(eq(ballots.senatorId, s.id));
-    const sAuthored = await db.select().from(billAuthors).where(eq(billAuthors.senatorId, s.id));
+  // 5. Consolidar Legislator Metrics (Pre-calculo)
+  console.log("Calculando y consolidando metricas agregadas de senadores...");
+  const updatedCount = await recalculateLegislatorMetrics("SENADO");
 
-    const totalVotes = sBallots.length;
-    const yesCount = sBallots.filter((b) => b.voteChoice.toUpperCase() === "SI").length;
-    const noCount = sBallots.filter((b) => b.voteChoice.toUpperCase() === "NO").length;
-    const abstainCount = sBallots.filter((b) => b.voteChoice.toUpperCase() === "ABSTENCION").length;
-    const pairCount = sBallots.filter((b) => b.voteChoice.toUpperCase() === "PAREO").length;
-
-    await db
-      .insert(senatorMetrics)
-      .values({
-        senatorId: s.id,
-        attendanceRateAvg: "96.50", // Base inicial promedio de asistencia a Sala
-        totalBillsAuthored: sAuthored.length,
-        totalBillsPassed: 0,
-        legislativeEffectiveness: "0.00",
-        totalVotesCast: totalVotes,
-        votesYesCount: yesCount,
-        votesNoCount: noCount,
-        votesAbstainCount: abstainCount,
-        votesPairCount: pairCount,
-        votesAbsentCount: 0,
-      })
-      .onConflictDoUpdate({
-        target: senatorMetrics.senatorId,
-        set: {
-          totalBillsAuthored: sAuthored.length,
-          totalVotesCast: totalVotes,
-          votesYesCount: yesCount,
-          votesNoCount: noCount,
-          votesAbstainCount: abstainCount,
-          votesPairCount: pairCount,
-          updatedAt: new Date(),
-        },
-      });
-  }
-
-  console.log(`Sincronizacion finalizada con exito:`);
+  console.log("Sincronizacion de Senado finalizada con exito:");
   console.log(`- Votaciones registradas: ${totalVotings}`);
   console.log(`- Votos nominales individuales procesados: ${totalBallots}`);
-  console.log(`- Metricas de senadores actualizadas.`);
+  console.log(`- Metricas actualizadas: ${updatedCount} senadores.`);
 }
 
 main()

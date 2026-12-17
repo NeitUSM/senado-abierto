@@ -11,6 +11,10 @@
     "db:studio": "pnpm --filter @politicos/database db:studio",
     "scraper:senators": "pnpm --filter @politicos/scraper sync:senators",
     "scraper:votings": "pnpm --filter @politicos/scraper sync:votings",
+    "scraper:deputies": "pnpm --filter @politicos/scraper sync:deputies",
+    "scraper:camara-attendance": "pnpm --filter @politicos/scraper sync:camara-attendance",
+    "scraper:camara-bills": "pnpm --filter @politicos/scraper sync:camara-bills",
+    "scraper:camara-votings": "pnpm --filter @politicos/scraper sync:camara-votings",
     "scraper:all": "pnpm --filter @politicos/scraper sync:all"
   },
   "devDependencies": {

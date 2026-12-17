@@ -1,5 +1,4 @@
-import { db, senators, pool } from "@politicos/database";
-import { eq } from "drizzle-orm";
+import { db, legislators, pool } from "@politicos/database";
 import { SenadoClient } from "./clients/senado-client";
 import { generateSlug } from "./utils/slug";
 
@@ -17,8 +16,9 @@ async function main() {
     const slug = generateSlug(s.fullName);
 
     await db
-      .insert(senators)
+      .insert(legislators)
       .values({
+        chamber: "SENADO",
         parlId: s.parlId,
         slug,
         firstName: s.firstName,
@@ -28,6 +28,7 @@ async function main() {
         party: s.party,
         region: s.region,
         constituency: s.constituency,
+        communes: null,
         email: s.email,
         phone: s.phone,
         curriculumUrl: s.curriculumUrl,
@@ -35,7 +36,7 @@ async function main() {
         isActive: true,
       })
       .onConflictDoUpdate({
-        target: senators.parlId,
+        target: [legislators.chamber, legislators.parlId],
         set: {
           slug,
           firstName: s.firstName,
