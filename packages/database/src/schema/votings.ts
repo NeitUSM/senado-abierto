@@ -3,9 +3,11 @@ import { bills } from "./bills";
 
 export const votings = pgTable("votings", {
   id: text("id").primaryKey(), // Hash o identificador unico compuesto
-  bulletinNumber: text("bulletin_number")
-    .notNull()
-    .references(() => bills.bulletinNumber, { onDelete: "cascade" }),
+  chamber: text("chamber").notNull().default("SENADO"), // "SENADO" | "CAMARA"
+  externalId: text("external_id"), // ID oficial en OpenData (ej. Votacion.Id de Camara)
+  bulletinNumber: text("bulletin_number").references(() => bills.bulletinNumber, {
+    onDelete: "set null",
+  }),
   votingDate: text("voting_date").notNull(),
   sessionNumber: text("session_number").notNull(),
   subject: text("subject").notNull(),

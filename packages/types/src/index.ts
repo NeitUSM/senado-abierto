@@ -1,7 +1,10 @@
+export type Chamber = "SENADO" | "CAMARA";
+
 export type VoteChoice = "SI" | "NO" | "ABSTENCION" | "PAREO" | "AUSENTE";
 
-export interface Senator {
+export interface Legislator {
   id: number;
+  chamber: Chamber;
   parlId: number;
   slug: string;
   firstName: string;
@@ -10,7 +13,8 @@ export interface Senator {
   fullName: string;
   party: string;
   region: string;
-  constituency: number;
+  constituency: number; // Circunscripcion (Senado) o Distrito (Camara)
+  communes: string | null;
   email: string | null;
   phone: string | null;
   curriculumUrl: string | null;
@@ -19,6 +23,8 @@ export interface Senator {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export type Senator = Legislator;
 
 export interface Bill {
   bulletinNumber: string; // ej: "14838-03"
@@ -36,14 +42,16 @@ export interface Bill {
 }
 
 export interface BillAuthor {
-  id: string;
+  id: number;
   bulletinNumber: string;
-  senatorId: number;
+  legislatorId: number;
 }
 
 export interface Voting {
   id: string;
-  bulletinNumber: string;
+  chamber: Chamber;
+  externalId: string | null;
+  bulletinNumber: string | null;
   votingDate: string;
   sessionNumber: string;
   subject: string;
@@ -60,13 +68,13 @@ export interface Voting {
 export interface Ballot {
   id: string;
   votingId: string;
-  senatorId: number;
+  legislatorId: number;
   voteChoice: VoteChoice;
 }
 
 export interface Attendance {
   id: string;
-  senatorId: number;
+  legislatorId: number;
   year: number;
   totalSessions: number;
   attendedSessions: number;
@@ -75,8 +83,8 @@ export interface Attendance {
   attendanceRate: number; // 0.0 a 100.0
 }
 
-export interface SenatorMetrics {
-  senatorId: number;
+export interface LegislatorMetrics {
+  legislatorId: number;
   attendanceRateAvg: number;
   totalBillsAuthored: number;
   totalBillsPassed: number;
@@ -90,6 +98,10 @@ export interface SenatorMetrics {
   updatedAt: Date;
 }
 
-export interface SenatorWithMetrics extends Senator {
-  metrics: SenatorMetrics | null;
+export type SenatorMetrics = LegislatorMetrics;
+
+export interface LegislatorWithMetrics extends Legislator {
+  metrics: LegislatorMetrics | null;
 }
+
+export type SenatorWithMetrics = LegislatorWithMetrics;

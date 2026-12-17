@@ -1,10 +1,10 @@
 import { pgTable, integer, numeric, timestamp } from "drizzle-orm/pg-core";
-import { senators } from "./senators";
+import { legislators } from "./legislators";
 
-export const senatorMetrics = pgTable("senator_metrics", {
-  senatorId: integer("senator_id")
+export const legislatorMetrics = pgTable("legislator_metrics", {
+  legislatorId: integer("legislator_id")
     .primaryKey()
-    .references(() => senators.id, { onDelete: "cascade" }),
+    .references(() => legislators.id, { onDelete: "cascade" }),
   attendanceRateAvg: numeric("attendance_rate_avg", { precision: 5, scale: 2 }).default("0.00").notNull(),
   totalBillsAuthored: integer("total_bills_authored").default(0).notNull(),
   totalBillsPassed: integer("total_bills_passed").default(0).notNull(),
@@ -18,5 +18,5 @@ export const senatorMetrics = pgTable("senator_metrics", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-export type SenatorMetricsInsert = typeof senatorMetrics.$inferInsert;
-export type SenatorMetricsSelect = typeof senatorMetrics.$inferSelect;
+export type LegislatorMetricsInsert = typeof legislatorMetrics.$inferInsert;
+export type LegislatorMetricsSelect = typeof legislatorMetrics.$inferSelect;

@@ -1,5 +1,5 @@
-import { pgTable, text, integer, timestamp, serial } from "drizzle-orm/pg-core";
-import { senators } from "./senators";
+import { pgTable, text, integer, timestamp, serial, uniqueIndex } from "drizzle-orm/pg-core";
+import { legislators } from "./legislators";
 
 export const bills = pgTable("bills", {
   bulletinNumber: text("bulletin_number").primaryKey(), // ej: "14838-03"
@@ -16,15 +16,21 @@ export const bills = pgTable("bills", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-export const billAuthors = pgTable("bill_authors", {
-  id: serial("id").primaryKey(),
-  bulletinNumber: text("bulletin_number")
-    .notNull()
-    .references(() => bills.bulletinNumber, { onDelete: "cascade" }),
-  senatorId: integer("senator_id")
-    .notNull()
-    .references(() => senators.id, { onDelete: "cascade" }),
-});
+export const billAuthors = pgTable(
+  "bill_authors",
+  {
+    id: serial("id").primaryKey(),
+    bulletinNumber: text("bulletin_number")
+      .notNull()
+      .references(() => bills.bulletinNumber, { onDelete: "cascade" }),
+    legislatorId: integer("legislator_id")
+      .notNull()
+      .references(() => legislators.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    uniqueIndex("bill_authors_bulletin_legislator_idx").on(table.bulletinNumber, table.legislatorId),
+  ]
+);
 
 export type BillInsert = typeof bills.$inferInsert;
 export type BillSelect = typeof bills.$inferSelect;

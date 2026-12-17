@@ -1,4 +1,4 @@
-export * from "./senators";
+export * from "./legislators";
 export * from "./bills";
 export * from "./votings";
 export * from "./ballots";

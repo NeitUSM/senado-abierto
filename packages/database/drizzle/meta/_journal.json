@@ -8,6 +8,13 @@
       "when": 1790358837574,
       "tag": "0000_majestic_shinko_yamashiro",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797526231770,
+      "tag": "0001_expand_camara_diputados",
+      "breakpoints": true
     }
   ]
 }
